@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainQuest - Premium Interactive Quiz Experience</title>
+  <meta name="description" content="Test your knowledge with BrainQuest. Play multiple game modes, unlock achievements, earn XP, and create your own custom quizzes in a beautiful glassmorphic experience.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  
+  <!-- Canvas for celebration confetti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="app-wrapper">
+    <!-- Main Header -->
+    <header class="main-header">
+      <div class="header-logo" id="logo-btn">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+          <path d="M12 6v6l4 2"/>
+        </svg>
+        <span>BrainQuest</span>
+      </div>
+
+      <div class="header-status">
+        <!-- Level & XP Counter -->
+        <div class="profile-tracker" id="profile-trigger" title="View Profile Stats">
+          <div class="level-badge">LVL <span id="header-lvl">1</span></div>
+          <div class="xp-bar-container">
+            <div class="xp-bar-fill" id="header-xp-fill" style="width: 0%"></div>
+            <span class="xp-text" id="header-xp-text">0 / 100 XP</span>
+          </div>
+        </div>
+
+        <!-- Mute/Unmute sound button -->
+        <button id="sound-toggle-btn" class="icon-btn" aria-label="Toggle sound">
+          <svg class="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg class="sound-off-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="app-container">
+      
+      <!-- SCREEN 1: HOME/DASHBOARD -->
+      <section id="screen-home" class="screen active">
+        <div class="hero-section">
+          <h1>Ignite Your Intellect</h1>
+          <p class="hero-subtitle">Challenge yourself across multiple topics, earn achievements, and climb levels in the ultimate trivia quest.</p>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Main Setup Panel -->
+          <div class="card glass setup-card">
+            <h2>Configure Your Quest</h2>
+            
+            <!-- Category Selection -->
+            <div class="setup-group">
+              <h3>Select Category</h3>
+              <div class="category-grid" id="category-selector">
+                <button class="selector-btn active" data-category="all">
+                  <span class="btn-emoji">🌍</span>
+                  <div class="btn-info">
+                    <span class="btn-title">All Categories</span>
+                    <span class="btn-desc">Mixed collection</span>
+                  </div>
+                </button>
+                <button class="selector-btn" data-category="coding">
+                  <span class="btn-emoji">💻</span>
+                  <div class="btn-info">
+                    <span class="btn-title">Tech & Coding</span>
+                    <span class="btn-desc">HTML, CSS, JS, Algorithms</span>
+                  </div>
+                </button>
+                <button class="selector-btn" data-category="science">
+                  <span class="btn-emoji">🧪</span>
+                  <div class="btn-info">
+                    <span class="btn-title">Science & Nature</span>
+                    <span class="btn-desc">Biology, Physics, Space</span>
+                  </div>
+                </button>
+                <button class="selector-btn" data-category="geography">
+                  <span class="btn-emoji">🗺️</span>
+                  <div class="btn-info">
+                    <span class="btn-title">History & Geography</span>
+                    <span class="btn-desc">World maps and past eras</span>
+                  </div>
+                </button>
+                <button class="selector-btn" data-category="culture">
+                  <span class="btn-emoji">🎬</span>
+                  <div class="btn-info">
+                    <span class="btn-title">Pop Culture & Cinema</span>
+                    <span class="btn-desc">Movies, Music, Trivia</span>
+                  </div>
+                </button>
+                <button class="selector-btn hidden" id="custom-cat-btn" data-category="custom">
+                  <span class="btn-emoji">🧠</span>
+                  <div class="btn-info">
+                    <span class="btn-title">Custom Quizzes</span>
+                    <span class="btn-desc">Your self-made challenges</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Double Column for Difficulty and Mode -->
+            <div class="setup-row">
+              <div class="setup-group flex-1">
+                <h3>Difficulty</h3>
+                <div class="option-toggle" id="difficulty-selector">
+                  <button class="toggle-btn active" data-diff="easy">Easy</button>
+                  <button class="toggle-btn" data-diff="medium">Medium</button>
+                  <button class="toggle-btn" data-diff="hard">Hard</button>
+                </div>
+              </div>
+
+              <div class="setup-group flex-1">
+                <h3>Game Mode</h3>
+                <div class="option-toggle" id="mode-selector">
+                  <button class="toggle-btn active" data-mode="classic" title="10 Questions. 15s per question. Points scale with speed.">Classic</button>
+                  <button class="toggle-btn" data-mode="survival" title="Infinite questions. 3 lives. Game ends when lives hit 0.">Survival</button>
+                  <button class="toggle-btn" data-mode="zen" title="No timers. No pressure. Practice and review explanations.">Zen</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="start-game-btn" class="action-btn primary-btn">
+              <span>Start Quiz</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Quick Actions & Badges Info -->
+          <div class="side-panel">
+            <!-- Navigation Cards -->
+            <div class="card glass navigation-card" id="go-creator-btn">
+              <div class="nav-content">
+                <div class="nav-icon creator-color">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h4>Quiz Creator</h4>
+                  <p>Create your custom quizzes and share or play them anytime.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card glass navigation-card" id="go-stats-btn">
+              <div class="nav-content">
+                <div class="nav-icon stats-color">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                  </svg>
+                </div>
+                <div>
+                  <h4>Stats & High Scores</h4>
+                  <p>View your progression metrics, game logs, and high scores.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card glass navigation-card" id="go-badges-btn">
+              <div class="nav-content">
+                <div class="nav-icon badges-color">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="7"></circle>
+                    <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <h4>Achievements & Badges</h4>
+                  <p>Check unlocked milestones and trophies (<span id="unlocked-badge-count">0</span>/8 unlocked).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Badge preview -->
+            <div class="card glass preview-card">
+              <h3>Latest Achievement</h3>
+              <div class="badge-preview-container" id="recent-badge-display">
+                <div class="locked-badge-icon">🔒</div>
+                <div>
+                  <p class="badge-preview-title">No badges unlocked yet</p>
+                  <p class="badge-preview-desc">Play Classic mode to unlock badges!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: GAME BOARD -->
+      <section id="screen-game" class="screen">
+        <div class="game-container">
+          <!-- Game HUD -->
+          <div class="game-hud glass">
+            <div class="hud-item">
+              <span class="hud-label">Progress</span>
+              <div class="hud-value"><span id="current-question-num">1</span>/<span id="total-questions-num">10</span></div>
+            </div>
+            
+            <div class="hud-item">
+              <span class="hud-label">Score</span>
+              <div class="hud-value score-text" id="game-score">0000</div>
+            </div>
+
+            <div class="hud-item" id="survival-lives-hud" style="display: none;">
+              <span class="hud-label">Lives</span>
+              <div class="hud-value lives-container" id="lives-display">
+                <span class="life-heart">❤️</span>
+                <span class="life-heart">❤️</span>
+                <span class="life-heart">❤️</span>
+              </div>
+            </div>
+
+            <div class="hud-item" id="streak-hud">
+              <span class="hud-label">Streak</span>
+              <div class="hud-value streak-multiplier" id="streak-value">1x</div>
+            </div>
+          </div>
+
+          <!-- Timer & Question Info -->
+          <div class="question-header">
+            <span class="question-category" id="question-category-tag">Coding</span>
+            <div class="question-timer-wrapper" id="timer-wrapper">
+              <svg class="timer-svg" viewBox="0 0 80 80">
+                <circle class="timer-track" cx="40" cy="40" r="34" />
+                <circle class="timer-bar" id="timer-bar" cx="40" cy="40" r="34" style="stroke-dasharray: 213.6; stroke-dashoffset: 0;" />
+              </svg>
+              <div class="timer-text" id="timer-number">15</div>
+            </div>
+          </div>
+
+          <!-- Floating notification banner for dynamic gameplay updates -->
+          <div id="game-toast" class="toast-notification hidden"></div>
+
+          <!-- Question Card -->
+          <div class="card glass question-card" id="question-panel">
+            <h2 class="question-text" id="question-text">Which property is used to change the background color of an element in CSS?</h2>
+            
+            <div class="options-container" id="options-grid">
+              <button class="option-btn" data-index="0">
+                <span class="option-letter">A</span>
+                <span class="option-content">color</span>
+              </button>
+              <button class="option-btn" data-index="1">
+                <span class="option-letter">B</span>
+                <span class="option-content">background-color</span>
+              </button>
+              <button class="option-btn" data-index="2">
+                <span class="option-letter">C</span>
+                <span class="option-content">bg-color</span>
+              </button>
+              <button class="option-btn" data-index="3">
+                <span class="option-letter">D</span>
+                <span class="option-content">bgcolor</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Next Button / Continue -->
+          <div class="game-footer">
+            <button id="next-question-btn" class="action-btn primary-btn disabled" disabled>
+              <span>Next Question</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: GAME RESULTS -->
+      <section id="screen-results" class="screen">
+        <div class="results-container">
+          <div class="card glass results-card">
+            <div class="results-icon-container" id="results-icon">
+              🏆
+            </div>
+            
+            <h1 id="results-heading">Quiz Completed!</h1>
+            <p class="results-subheading" id="results-subheading">Excellent effort! You scored high and earned amazing rewards.</p>
+
+            <!-- Score breakdown grid -->
+            <div class="results-stats-grid">
+              <div class="stats-card">
+                <span class="stats-val" id="res-score">1,250</span>
+                <span class="stats-lbl">Final Score</span>
+              </div>
+              <div class="stats-card">
+                <span class="stats-val" id="res-accuracy">90%</span>
+                <span class="stats-lbl">Accuracy</span>
+              </div>
+              <div class="stats-card">
+                <span class="stats-val" id="res-streak">6</span>
+                <span class="stats-lbl">Best Streak</span>
+              </div>
+              <div class="stats-card">
+                <span class="stats-val xp-earned-color" id="res-xp">+180 XP</span>
+                <span class="stats-lbl">XP Earned</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Level Up Banner inside Results -->
+            <div class="level-up-banner hidden" id="results-levelup-banner">
+              🎉 LEVEL UP! You are now Level <span id="results-new-lvl">2</span>!
+            </div>
+
+            <div class="results-actions">
+              <button id="results-review-btn" class="action-btn secondary-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>Review Questions</span>
+              </button>
+              <button id="results-retry-btn" class="action-btn primary-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                </svg>
+                <span>Play Again</span>
+              </button>
+              <button id="results-home-btn" class="action-btn text-btn">
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: QUESTION REVIEW -->
+      <section id="screen-review" class="screen">
+        <div class="review-container">
+          <div class="review-header">
+            <button id="review-back-btn" class="icon-back-btn" aria-label="Go back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+            <h2>Question Review</h2>
+          </div>
+
+          <!-- Dynamic review list goes here -->
+          <div class="review-list" id="review-questions-list">
+            <!-- Filled dynamically by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: STATS & HISTORICAL LOGS -->
+      <section id="screen-stats" class="screen">
+        <div class="stats-container">
+          <div class="review-header">
+            <button id="stats-back-btn" class="icon-back-btn" aria-label="Go back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+            <h2>Stats & Performance Dashboard</h2>
+          </div>
+
+          <!-- Cumulative metrics -->
+          <div class="cumulative-stats-grid">
+            <div class="card glass metric-card">
+              <span class="metric-num" id="total-games-played">0</span>
+              <span class="metric-lbl">Total Games Played</span>
+            </div>
+            <div class="card glass metric-card">
+              <span class="metric-num" id="average-accuracy">0%</span>
+              <span class="metric-lbl">Overall Accuracy</span>
+            </div>
+            <div class="card glass metric-card">
+              <span class="metric-num" id="highest-score-classic">0</span>
+              <span class="metric-lbl">Classic High Score</span>
+            </div>
+            <div class="card glass metric-card">
+              <span class="metric-num" id="total-xp-accumulated">0</span>
+              <span class="metric-lbl">Total XP Earned</span>
+            </div>
+          </div>
+
+          <div class="stats-content-grid">
+            <!-- Category breakdown chart cards -->
+            <div class="card glass category-stats-panel">
+              <h3>Strength by Topic</h3>
+              <div class="chart-wrapper">
+                <div class="chart-bar-row">
+                  <span class="chart-label">Tech & Coding</span>
+                  <div class="chart-track"><div class="chart-fill coding-fill" style="width: 0%" id="stats-cat-coding"></div></div>
+                  <span class="chart-val" id="stats-cat-coding-txt">0%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span class="chart-label">Science & Nature</span>
+                  <div class="chart-track"><div class="chart-fill science-fill" style="width: 0%" id="stats-cat-science"></div></div>
+                  <span class="chart-val" id="stats-cat-science-txt">0%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span class="chart-label">Geography & History</span>
+                  <div class="chart-track"><div class="chart-fill geography-fill" style="width: 0%" id="stats-cat-geography"></div></div>
+                  <span class="chart-val" id="stats-cat-geography-txt">0%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span class="chart-label">Pop Culture & Cinema</span>
+                  <div class="chart-track"><div class="chart-fill culture-fill" style="width: 0%" id="stats-cat-culture"></div></div>
+                  <span class="chart-val" id="stats-cat-culture-txt">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Logs -->
+            <div class="card glass history-panel">
+              <div class="history-panel-header">
+                <h3>Recent Activities</h3>
+                <button id="clear-stats-btn" class="danger-text-btn">Clear History</button>
+              </div>
+              <div class="history-list-wrapper" id="history-items-list">
+                <p class="empty-list-message">No matches played yet. Start a quiz to populate records!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: QUIZ CREATOR -->
+      <section id="screen-creator" class="screen">
+        <div class="creator-container">
+          <div class="review-header">
+            <button id="creator-back-btn" class="icon-back-btn" aria-label="Go back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+            <h2>Create Custom Quiz</h2>
+          </div>
+
+          <div class="card glass creator-card">
+            <!-- Quiz general info -->
+            <div class="creator-meta-fields">
+              <div class="form-group">
+                <label for="custom-quiz-title">Quiz Title</label>
+                <input type="text" id="custom-quiz-title" placeholder="e.g., JavaScript Advanced, Marvel Trivia..." maxlength="40">
+              </div>
+              <div class="form-group">
+                <label for="custom-quiz-difficulty">Difficulty</label>
+                <select id="custom-quiz-difficulty">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <hr class="separator-line">
+
+            <!-- Question addition dynamic section -->
+            <div class="creator-questions-section">
+              <div class="creator-section-header">
+                <h3>Quiz Questions</h3>
+                <span class="question-counter-badge"><span id="creator-question-count">0</span> / 15 questions</span>
+              </div>
+              
+              <div class="questions-builder-container" id="creator-questions-list">
+                <!-- Question modules injected here -->
+              </div>
+
+              <button type="button" id="add-question-btn" class="action-btn secondary-btn dashed-border">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Question</span>
+              </button>
+            </div>
+
+            <!-- Quiz save operations -->
+            <div class="creator-actions">
+              <button id="cancel-creation-btn" class="action-btn text-btn">Discard</button>
+              <button id="save-quiz-btn" class="action-btn primary-btn">
+                <span>Save & Play Quiz</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- POPUP MODALS -->
+  <!-- Achievements / Badges Modal -->
+  <div class="modal-backdrop" id="badges-modal">
+    <div class="card glass modal-card">
+      <div class="modal-header">
+        <h2>Your Trophy Room</h2>
+        <button id="close-badges-btn" class="close-modal-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-subtitle">Earn badges by hitting gameplay milestones. High difficulties unlock rewards faster!</p>
+
+      <div class="badges-grid" id="modal-badges-grid">
+        <!-- Badge cells will be loaded dynamically by script -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Overlay Modal -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="card glass modal-card max-w-sm">
+      <div class="modal-header">
+        <h2>BrainQuest Profile</h2>
+        <button id="close-profile-btn" class="close-modal-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="profile-details-card">
+        <div class="profile-avatar">🧙‍♂️</div>
+        <h3 id="profile-name">Intrepid Scholar</h3>
+        <p class="profile-lvl-label">Level <span id="profile-lvl-num">1</span> Explorer</p>
+        
+        <div class="profile-xp-details">
+          <div class="xp-range">
+            <span id="profile-xp-curr">0 XP</span>
+            <span id="profile-xp-next">100 XP</span>
+          </div>
+          <div class="xp-bar-container large-bar">
+            <div class="xp-bar-fill" id="profile-xp-fill" style="width: 0%"></div>
+          </div>
+          <span class="xp-sub-label" id="profile-xp-needed">Need 100 XP to Level Up</span>
+        </div>
+
+        <div class="profile-quick-stats">
+          <div class="p-stat">
+            <span class="p-stat-val" id="profile-stat-games">0</span>
+            <span class="p-stat-lbl">Games</span>
+          </div>
+          <div class="p-stat">
+            <span class="p-stat-val" id="profile-stat-acc">0%</span>
+            <span class="p-stat-lbl">Accuracy</span>
+          </div>
+          <div class="p-stat">
+            <span class="p-stat-val" id="profile-stat-streak">0</span>
+            <span class="p-stat-lbl">Max Streak</span>
+          </div>
+        </div>
+
+        <button id="reset-profile-btn" class="action-btn text-btn danger-hover">Reset Profile Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
